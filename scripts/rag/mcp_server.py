@@ -36,7 +36,8 @@ def ensure_brain_venv():
     brain = Path(os.environ.get("AGENTBRAIN_PATH") or Path.home() / ".agentbrain")
     vpy = next((p for p in (brain / ".venv" / "Scripts" / "python.exe",
                             brain / ".venv" / "bin" / "python") if p.exists()), None)
-    if vpy is None or Path(sys.executable).resolve() == vpy.resolve():
+    # Compare prefixes, not executables: a Linux venv's python is a symlink to the system one.
+    if vpy is None or Path(sys.prefix).resolve() == (brain / ".venv").resolve():
         sys.exit("mcp_server: the MCP SDK is missing. Run scripts/setup_env.ps1 (or .sh).")
     sys.exit(subprocess.run([str(vpy), *sys.argv]).returncode)
 
